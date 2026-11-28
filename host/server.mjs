@@ -95,8 +95,9 @@ function handleVote(room, body) {
 async function api(request, response, url) {
   const send = (status, data) => json(request, response, status, data);
   const write = request.method === 'POST';
+  const origin = request.headers.origin;
   if (write && (request.headers['sec-fetch-site'] === 'cross-site' ||
-      (request.headers.origin && request.headers.origin !== url.origin))) {
+      (origin && origin !== url.origin && origin !== httpsOrigin))) {
     return send(403, { error: 'Cross-origin writes are disabled.' });
   }
   expireRooms();
@@ -156,6 +157,21 @@ async function serve(request, response) {
 const portArgument = process.argv.indexOf('--port');
 const port = portArgument < 0 ? 8790 : Number(process.argv[portArgument + 1]);
 const host = process.argv.includes('--lan') ? '0.0.0.0' : '127.0.0.1';
+const originArgument = process.argv.indexOf('--https-origin');
+let httpsOrigin = null;
+if (originArgument >= 0) {
+  try {
+    const configured = new URL(process.argv[originArgument + 1]);
+    if (host !== '127.0.0.1' || configured.protocol !== 'https:' || configured.pathname !== '/' ||
+        configured.search || configured.hash || configured.username || configured.password) {
+      throw new Error('Expected an HTTPS origin and a loopback host');
+    }
+    httpsOrigin = configured.origin;
+  } catch {
+    console.error('Use --https-origin https://your-host.example[:port] with no path and without --lan.');
+    process.exit(1);
+  }
+}
 const server = createServer((request, response) => {
   serve(request, response).catch(() => {
     if (response.headersSent) response.destroy();

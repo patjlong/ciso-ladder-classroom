@@ -66,3 +66,28 @@ test('the local room isolates votes and keeps names off the wire to the presente
   assert.equal((await fetch(base + '/vendor/qrcode.min.js')).status, 200);
   assert.equal((await fetch(base + '/package.json')).status, 404);
 });
+
+test('an HTTPS proxy can pass its configured browser origin without opening other origins', { timeout: 10000 }, async (t) => {
+  const publicOrigin = 'https://class-host.example:8443';
+  const child = spawn(process.execPath, [fileURLToPath(new URL('host/server.mjs', root)), '--port', '0',
+    '--https-origin', publicOrigin], { stdio: ['ignore', 'pipe', 'pipe'] });
+  t.after(() => child.kill());
+  const [chunk] = await Promise.race([
+    once(child.stdout, 'data'),
+    once(child, 'exit').then(([code]) => { throw new Error('Server exited: ' + code); }),
+  ]);
+  const address = /127\.0\.0\.1:(\d+)/.exec(chunk.toString());
+  assert.ok(address);
+  const api = `http://127.0.0.1:${address[1]}/api/rooms`;
+  const post = (url, origin, site, body) => fetch(url, {
+    method: 'POST', headers: { Origin: origin, 'Sec-Fetch-Site': site }, body,
+  });
+  const response = await post(api, publicOrigin, 'same-origin');
+  assert.equal(response.status, 201);
+  const { room } = await response.json();
+  const votes = `${api}/${room}/votes`;
+  const join = JSON.stringify({ s: 'ab'.repeat(12), j: 1 });
+  assert.equal((await post(votes, publicOrigin, 'same-origin', join)).status, 200);
+  assert.equal((await post(votes, 'https://other.example', 'same-origin', join)).status, 403);
+  assert.equal((await post(api, publicOrigin, 'cross-site')).status, 403);
+});
