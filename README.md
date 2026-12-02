@@ -19,6 +19,21 @@ A five-episode branching cybersecurity career game for JMU CIS 424 (Computer Sec
 
 I built this for JMU CIS 424 to give classmates a way to discuss how security decisions change as responsibility grows. I wanted players to make a call under pressure, see what it costs, and compare their reasoning with people who took a different path.
 
+## How I build with AI
+
+I don't build with just one coding assistant. I combine and orchestrate several: Claude Code, Codex, Gemini through Antigravity, Grok, local Qwen models, and local Inkling 2 Mini models that I run with llama.cpp on my own Mac mini, along with other open source tools. On this project our team chose the topic, directed the design, and reviewed every part of what these tools produced.
+
+Tools that worked on this game:
+
+- Claude built the game code, animation, and presenter map, and drafted the route storylines, the real-world notes on the presenter map, the award tags, and our speaker notes.
+- Grok drafted the story text for the five base episodes.
+- Codex generated the scene and character art through OpenAI image generation and reviewed parts of the engine code for performance and correctness.
+- Kokoro, a local text-to-speech model, generated the character dialogue ahead of time as audio files.
+- Depth Anything V2 Small produced the depth maps for the layered backgrounds.
+- Rhubarb Lip Sync, a non-generative tool, turned each voice line into mouth cues for lip-sync.
+
+This portfolio copy was prepared by Codex, independently reviewed by Gemini through Antigravity, and orchestrated and screened for private information by Claude Code, with me directing and approving.
+
 ## Architecture
 
 ```mermaid
@@ -41,7 +56,7 @@ flowchart LR
 
 - Choices update four career metrics and story flags. Later scenes and endings read that state, so a choice can matter after its episode ends. See [scoring and routes](docs/SCORING.md).
 - Classroom mode sends decision and ending data to the same host. Character names stay on the player device. The host validates choice IDs, assigns aliases, and requires a room key to read presenter events. See [classroom privacy](SECURITY.md).
-- AI-assisted art, synthesized dialogue, and Rhubarb lip-sync cues are shipped as assets. Gameplay needs no AI service or API key. Our team directed the design and reviewed the material. Claude assisted with the game code, animation, presenter map, and route writing. Grok helped draft the base episodes, and Codex supported image generation and this portfolio update. See [how it was built](docs/HOW-IT-WAS-BUILT.md) and [third-party asset credits](docs/ASSET-CREDITS.md).
+- AI-assisted art, synthesized dialogue, and Rhubarb lip-sync cues are shipped as assets. Gameplay needs no AI service or API key. See [how I build with AI](#how-i-build-with-ai), [how it was built](docs/HOW-IT-WAS-BUILT.md) and [third-party asset credits](docs/ASSET-CREDITS.md).
 
 ## Quickstart
 
