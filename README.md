@@ -21,7 +21,7 @@ I built this for JMU CIS 424 to give classmates a way to discuss how security de
 
 ## How I build with AI
 
-I don't build with just one coding assistant. I combine and orchestrate several: Claude Code, Codex, Gemini through Antigravity, Grok, local Qwen models, and local Inkling 2 Mini models that I run with llama.cpp on my own Mac mini, along with other open source tools. On this project our team chose the topic, directed the design, and reviewed every part of what these tools produced.
+I don't build with just one coding assistant. I combine and orchestrate several: Claude Code, Codex, Gemini through Antigravity, Grok, local Qwen models, and local Inkling 2 Mini models that I run with llama.cpp on my own Mac mini, along with other open source tools. Not all of them were used here. On this project our team chose the topic, directed the design, and reviewed every part of the AI-generated work.
 
 Tools that worked on this game:
 
@@ -32,7 +32,7 @@ Tools that worked on this game:
 - Depth Anything V2 Small produced the depth maps for the layered backgrounds.
 - Rhubarb Lip Sync, a non-generative tool, turned each voice line into mouth cues for lip-sync.
 
-This portfolio copy was prepared by Codex, independently reviewed by Gemini through Antigravity, and orchestrated and screened for private information by Claude Code, with me directing and approving.
+This portfolio copy was prepared by Codex, reviewed by Gemini through Antigravity, and orchestrated and screened for private information by Claude Code, under my direction.
 
 ## Architecture
 
