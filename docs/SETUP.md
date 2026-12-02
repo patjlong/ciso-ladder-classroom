@@ -24,7 +24,7 @@ The launcher installs the pinned npm dependencies when needed, starts the server
 
 ## Set up a classroom
 
-1. Put the host and student devices on the same trusted network. Stop the first-run server using `Ctrl+C`. Run `node tools/launch.mjs --lan` from the project folder. It prints possible host IPv4 addresses. For example, if your host uses `192.168.1.40`, open `http://192.168.1.40:8790/present/`.
+1. Put the host and student devices on the same trusted network. Stop the first-run server using `Ctrl+C`. Run `node tools/launch.mjs --lan` from the project folder. It prints possible host IPv4 addresses. For example, if your host uses `192.0.2.40`, open `http://192.0.2.40:8790/present/`.
 2. Project the presenter and test its QR from a phone. The QR uses the address in the presenter tab. Give students the **Open player link** if they can't scan on their device.
 3. Use `→` and `←` to step through the tour. Drag to explore and scroll to zoom. The [facilitator run of show](RUN-OF-SHOW.md) has a seven-minute class demo and discussion prompts.
 4. To start another group, close the presenter tab and open a fresh one. Reloading the same tab resumes its room. Rooms expire after three hours, or when the server stops.

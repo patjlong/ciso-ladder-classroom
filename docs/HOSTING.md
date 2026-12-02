@@ -25,7 +25,7 @@ flowchart LR
 
 1. Install and test the game once using [first-time setup](SETUP.md). Stop the local test server when finished.
 2. Open a terminal in the project folder and run `node tools/launch.mjs --lan`. The launcher prints possible host addresses. Pick the IPv4 address for the host network the phones can reach.
-3. Open that address followed by `/present/`, such as `http://192.168.1.40:8790/present/`. The presenter builds its QR from the browser address. A QR using `127.0.0.1` works only on the device where it was opened.
+3. Open that address followed by `/present/`, such as `http://192.0.2.40:8790/present/`. The presenter builds its QR from the browser address. A QR using `127.0.0.1` works only on the device where it was opened.
 4. Scan from a separate phone and confirm that the correct room loads. Start the story on the phone and check that the map reports a player. A batch of choices normally arrives at an episode boundary.
 
 Guest or campus Wi-Fi can isolate peers. If the host page works and the phones cannot reach the address, check that everyone is on the same network and that the firewall allows incoming connections on port 8790. Use an approved alternate network or the facilitator guide's spoken fallback if peer traffic remains blocked.
@@ -61,7 +61,7 @@ Tailscale reports the address and port. Use the exact printed address in the pre
 After Tailscale prints the address, stop the CISO Ladder Node process with `Ctrl+C` and restart it with that HTTPS origin. Replace the sample name below with the address Tailscale printed. Include the port if shown. Leave out `/present/`, trailing paths, and query parameters.
 
 ```sh
-npm start -- --https-origin https://host.example.ts.net:8443
+npm start -- --https-origin https://host.example.org:8443
 ```
 
 For Serve on the default HTTPS port, use the address without `:8443`. This setting lets the game accept same-origin browser writes through an HTTPS-terminating proxy. It keeps the app on loopback. Use it with the proxy and leave `--lan` for the separate Wi-Fi mode.
