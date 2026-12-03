@@ -1,62 +1,107 @@
 # The CISO Ladder
 
-**A branching cybersecurity career game.** Built for a JMU computer security management class. Make choices across five episodes, see how your career changes, and compare paths on a live classroom map.
+A five-episode branching cybersecurity career game for JMU CIS 424 (Computer Security Management), with a live map for classroom discussion.
 
-[Download](#download) · [First launch](docs/SETUP.md#launch-on-one-computer) · [Play with others](docs/HOSTING.md) · [How to play](docs/HOW-TO-PLAY.md) · [Run of show](docs/RUN-OF-SHOW.md)
+## What it does
 
-![The CISO Ladder presenter focuses on the 3 AM alert decision and displays the route map around it](docs/images/presenter-map.webp)
+- Create a fictional character and play through five episodes spanning entry-level security work and executive leadership.
+- Make decisions under time pressure that affect skill, reputation, trust, burnout, and later story routes.
+- Use episode recaps to connect choices and consequences to real security responsibilities.
+- Compare branches and endings on a live presenter map that groups classroom choices under generated aliases.
 
-*The presenter map connects decisions and their consequences. The screenshot shows a sample room. Use the QR from your own presenter to join your class.*
-
-## Download
-
-On GitHub, choose **Code → Download ZIP** and extract it. Open the folder containing `package.json` and the launchers. Install [Node.js](https://nodejs.org/en/download) **22.12 or later**. You can also clone from the **Code** menu. [Download and installation walkthrough](docs/SETUP.md#download)
-
-## Quick start
-
-| Platform | Start here |
+| Character creator | Timed story choice |
 | --- | --- |
-| Windows | Double-click [`Launch.cmd`](Launch.cmd) in the extracted folder. |
-| macOS | Open [`Launch.command`](Launch.command) in the extracted folder. |
-| Terminal | Run `node tools/launch.mjs` from the game folder. |
+| ![Character creator with appearance, name, pronoun, and voice options](docs/images/portfolio-character.png) | ![A timed decision in the opening security operations scenario](docs/images/portfolio-choice.png) |
 
-The launcher installs npm dependencies on first run, starts the server, and opens the presenter. Click **Open player link** under its QR to try the room, or open [the story](http://127.0.0.1:8790/game/) for solo play. Keep the launcher window open. [Manual commands and troubleshooting](docs/SETUP.md)
+![Local presenter map focused on the opening alert decision](docs/images/portfolio-presenter.png)
 
-**For a class:** One server runs the story, presenter, and live tally. Use [LAN hosting](docs/HOSTING.md#same-room-wi-fi) on a trusted shared network, or [Tailscale](docs/HOSTING.md#remote-access-through-tailscale) for remote devices. GitHub Pages is optional.
+## Why I built it
 
-## What students do
+I built this for JMU CIS 424 to give classmates a way to discuss how security decisions change as responsibility grows. I wanted players to make a call under pressure, see what it costs, and compare their reasoning with people who took a different path.
+
+## How I build with AI
+
+I don't build with just one coding assistant. I combine and orchestrate several: Claude Code, Codex, Gemini through Antigravity, Grok, local Qwen models, and local Inkling 2 Mini models that I run with llama.cpp on my own Mac mini, along with other open source tools. Not all of them were used here. On this project our team chose the topic, directed the design, and reviewed every part of the AI-generated work.
+
+Tools that worked on this game:
+
+- Claude built the game code, animation, and presenter map, and drafted the route storylines, the real-world notes on the presenter map, the award tags, and our speaker notes.
+- Grok drafted the story text for the five base episodes.
+- Codex generated the scene and character art through OpenAI image generation and reviewed parts of the engine code for performance and correctness.
+- Kokoro, a local text-to-speech model, generated the character dialogue ahead of time as audio files.
+- Depth Anything V2 Small produced the depth maps for the layered backgrounds.
+- Rhubarb Lip Sync, a non-generative tool, turned each voice line into mouth cues for lip-sync.
+
+This portfolio copy was prepared by Codex, reviewed by Gemini through Antigravity, and orchestrated and screened for private information by Claude Code, under my direction.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  A[Create a character] --> B[Make a choice] --> C[Follow its consequences] --> D[Compare career paths]
+  E[Episode JSON] --> P[Browser player]
+  E --> X[Python map exporter]
+  X --> M[Presenter map]
+  P -->|Classroom choice batches| H[Node.js host]
+  H -->|Room events| M
 ```
 
-1. **Create a character.** Pick a look, optionally give the character a fictional name, and start the story.
-2. **Make decisions.** Read the scene, choose a response, and watch for timed choices. Decisions change skill, reputation, trust, burnout, and later opportunities.
-3. **Compare careers.** Read the episode recaps, talk through the final path, then try a different choice. The classroom map tallies choices and endings using generated aliases.
-
-| Create a character | Make a story choice |
-| :---: | :---: |
-| <img src="docs/images/character-picker.webp" width="275" alt="Mobile character creator with appearance options and an optional fictional name"> | <img src="docs/images/story-choice.webp" width="275" alt="Mobile story scene with four response options beneath the dialogue"> |
-
-[Read the complete player guide](docs/HOW-TO-PLAY.md)
-
-## Teach with it
-
-| Resource | What's inside |
+| Component | Responsibility |
 | --- | --- |
-| [Setup and launch](docs/SETUP.md) | Run the story yourself or start a classroom room with the map and a QR. |
-| [Facilitator run of show](docs/RUN-OF-SHOW.md) · [PDF](docs/RUN-OF-SHOW.pdf) | A seven-minute demonstration, presenter controls, and discussion prompts. |
-| [Learning materials and cases](docs/LEARNING-SOURCES.md) | Classroom case backgrounds, sources for career data, and certification research. |
-| [Story metrics and endings](docs/SCORING.md) | Skill, reputation, trust, burnout, route rules, ending conditions, and live awards. |
-| [Architecture diagrams](docs/ARCHITECTURE.md) | Story runtime, live room, and the relationship between episodes and the map. |
-| [LAN and remote hosting](docs/HOSTING.md) | Network choices, Tailscale setup and shutdown, and where GitHub Pages fits. |
-| [How it was built](docs/HOW-IT-WAS-BUILT.md) | Writing branches, preparing the media, exporting the map, and testing another version. |
-| [Privacy and classroom operation](SECURITY.md) | Room lifetime, local data, and what players send to the map. |
-| [Asset credits](docs/ASSET-CREDITS.md) | Credits for audio and software dependencies. |
+| [Player](game/) | Runs scenes, timed choices, state changes, and recaps in the browser. |
+| [Presenter](present/) | Renders the branching map and displays live choice counts and endings. |
+| [Host](host/server.mjs) | Serves both views and keeps classroom rooms in memory. |
+| [Map exporter](tools/build-tree.py) | Builds the presenter graph from episode data, with a matching entry for the scripted opening alert. |
 
-## Develop and test
+## How it works
 
-The [story player](game/) reads the [five episode files](game/episodes/). The [presenter](present/) displays the story tree and uses the [same-origin classroom server](host/) for anonymous tallies. Run `npm test` for the story-data and room checks. After editing choices, use `python tools/build-tree.py` to regenerate the companion map. [Rebuild workflow](docs/HOW-IT-WAS-BUILT.md#recreate-or-adapt-the-story)
+- Choices update four career metrics and story flags. Later scenes and endings read that state, so a choice can matter after its episode ends. See [scoring and routes](docs/SCORING.md).
+- Classroom mode sends decision and ending data to the same host. Character names stay on the player device. The host validates choice IDs, assigns aliases, and requires a room key to read presenter events. See [classroom privacy](SECURITY.md).
+- AI-assisted art, synthesized dialogue, and Rhubarb lip-sync cues are shipped as assets. Gameplay needs no AI service or API key. See [how I build with AI](#how-i-build-with-ai), [how it was built](docs/HOW-IT-WAS-BUILT.md) and [third-party asset credits](docs/ASSET-CREDITS.md).
 
-The original code is available under [MIT](LICENSE). Audio, media, and dependencies have the terms listed in the [asset credits](docs/ASSET-CREDITS.md).
+## Quickstart
+
+Requires Node.js 22.12 or later, npm, and a current browser. From the repository root:
+
+```sh
+npm ci
+npm start
+```
+
+Open [solo play](http://127.0.0.1:8790/game/) or the [classroom presenter](http://127.0.0.1:8790/present/). To try the tally on one computer, open the player link under the presenter's QR code in a second tab and finish the first episode. See the [setup guide](docs/SETUP.md) for launchers and the [hosting guide](docs/HOSTING.md) for separate devices.
+
+## Tests
+
+```sh
+npm test
+python -I tools/build-tree.py --check
+```
+
+All three Node tests passed on Node.js 22.22.2. They cover episode and map consistency, room isolation and privacy, and the configured HTTPS proxy origin. The Python check passed and confirmed that the committed presenter graph matches the exporter output. Python 3 is needed only for the map tools.
+
+## Status and limitations
+
+This classroom release supports solo and supervised group play. The default server binds to loopback. Classroom rooms expire after three hours and disappear when the host exits. Live choices normally arrive in batches, and the game has no accounts or persistent classroom reporting. The [facilitator guide](docs/RUN-OF-SHOW.md) includes a fallback for classrooms where devices cannot reach the host.
+
+## Repository layout
+
+```text
+.
+|-- docs/           Setup, facilitator guide, credits, and screenshots
+|   `-- images/
+|-- game/           Browser player
+|   |-- assets/
+|   `-- episodes/
+|-- host/
+|   `-- server.mjs
+|-- present/        Classroom map, graph, and teaching notes
+|   `-- stills/
+|-- tests/
+|   `-- host.test.mjs
+|-- tools/          Launch, map export, and browser route checks
+|-- Launch.cmd
+|-- Launch.command
+|-- package.json
+`-- REFLECTION.md
+```
+
+[Project reflection](REFLECTION.md) · [MIT license for original code](LICENSE) · [Media and dependency terms](docs/ASSET-CREDITS.md)
